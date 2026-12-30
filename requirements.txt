@@ -1,5 +1,7 @@
 
-opencv-python==4.10.0.84
+streamlit==1.41.1
+streamlit-webrtc==0.79.1
+opencv-python-headless==4.10.0.84
 mediapipe==0.10.21
 numpy==1.26.4
 scipy==1.14.1
@@ -8,5 +10,4 @@ tensorflow==2.15.1
 pandas
 scikit-learn
 matplotlib
-streamlit
 Pillow
