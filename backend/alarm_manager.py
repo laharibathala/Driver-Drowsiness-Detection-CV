@@ -1,4 +1,9 @@
 
+import os
+
+# Use a dummy audio device on servers without speakers
+os.environ["SDL_AUDIODRIVER"] = "dummy"
+
 import pygame
 
 
@@ -17,11 +22,11 @@ class AlarmManager:
             self.alarm = pygame.mixer.Sound(alarm_path)
             self.audio_available = True
 
-            print("Alarm audio initialized successfully.")
+            print("Alarm system initialized successfully.")
 
-        except (pygame.error, OSError) as e:
-            print(f"Audio unavailable: {e}")
-            print("Continuing without server-side audio.")
+        except Exception as e:
+            print(f"Server audio unavailable: {e}")
+            self.audio_available = False
 
     def start(self):
 
