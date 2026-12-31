@@ -1,7 +1,11 @@
 
 import streamlit as st
+
 from streamlit_webrtc import webrtc_streamer, WebRtcMode
-from webrtc_detector import DrowsinessDetector
+
+from webrtc_detector import DrowsinessDetector, alarm_event
+from backend.browser_alarm import BrowserAlarmProcessor
+
 
 st.set_page_config(
     page_title="Driver Drowsiness Detection",
@@ -58,6 +62,7 @@ elif page == "Project Overview":
     """)
 
     st.subheader("Technologies")
+
     st.write("""
     - Python
     - OpenCV
@@ -75,24 +80,36 @@ elif page == "Model Performance":
     st.metric("Training Accuracy", "99.22%")
     st.metric("Validation Accuracy", "99.31%")
 
-    st.info("These are the original training results, not independent real-world test results.")
+    st.info(
+        "These are the original training results, "
+        "not independent real-world test results."
+    )
 
 elif page == "Live Drowsiness Detection":
 
     st.header("🎥 Live Webcam Monitoring")
 
-    st.warning(
-        "Allow camera access when your browser asks for permission."
-    )
+    st.warning("""
+    Allow camera and microphone access when your browser asks.
+    The microphone audio is processed to provide the alarm
+    and is not recorded or stored by this application.
+    """)
 
     webrtc_streamer(
         key="drowsiness-detection",
         mode=WebRtcMode.SENDRECV,
+
         video_processor_factory=DrowsinessDetector,
+
+        audio_processor_factory=lambda: BrowserAlarmProcessor(
+            alarm_event
+        ),
+
         media_stream_constraints={
             "video": True,
-            "audio": False
+            "audio": True
         },
+
         async_processing=True
     )
 

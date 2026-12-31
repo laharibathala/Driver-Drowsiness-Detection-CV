@@ -8,14 +8,13 @@ from backend.alarm_manager import AlarmManager
 
 class DrowsinessVideoProcessor:
 
-    def __init__(self):
+    def __init__(self, alarm_event=None):
+
+        self.alarm_event = alarm_event
 
         self.eye_detector = EyeDetector()
-
         self.predictor = EyePredictor()
-
         self.logic = DrowsinessLogic(threshold=2.0)
-
         self.alarm = AlarmManager()
 
         print("Video Processor Initialized Successfully!")
@@ -51,6 +50,9 @@ class DrowsinessVideoProcessor:
             self.logic.reset()
             self.alarm.stop()
 
+            if self.alarm_event:
+                self.alarm_event.clear()
+
             cv2.putText(
                 image,
                 "Face Not Detected",
@@ -74,7 +76,6 @@ class DrowsinessVideoProcessor:
         )
 
         left_status = self.predictor.predict(left_eye_image)
-
         right_status = self.predictor.predict(right_eye_image)
 
         for points in [eyes["left_eye"], eyes["right_eye"]]:
@@ -100,6 +101,9 @@ class DrowsinessVideoProcessor:
 
                 self.alarm.start()
 
+                if self.alarm_event:
+                    self.alarm_event.set()
+
                 cv2.putText(
                     image,
                     "DROWSINESS ALERT!",
@@ -113,6 +117,9 @@ class DrowsinessVideoProcessor:
             else:
 
                 self.alarm.stop()
+
+                if self.alarm_event:
+                    self.alarm_event.clear()
 
             cv2.putText(
                 image,
@@ -139,12 +146,19 @@ class DrowsinessVideoProcessor:
             self.logic.reset()
             self.alarm.stop()
 
+            if self.alarm_event:
+                self.alarm_event.clear()
+
         return image
 
     def close(self):
 
         self.logic.reset()
         self.alarm.stop()
+
+        if self.alarm_event:
+            self.alarm_event.clear()
+
         self.eye_detector.close()
 
         print("Video Processor Closed Successfully!")
