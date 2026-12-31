@@ -6,7 +6,7 @@ import tensorflow as tf
 
 class EyePredictor:
 
-    def __init__(self, model_path="models/eye_state_model.keras"):
+    def __init__(self, model_path="models/eye_state_model.h5"):
 
         self.model = tf.keras.models.load_model(model_path)
 
